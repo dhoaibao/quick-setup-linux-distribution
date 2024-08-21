@@ -2,6 +2,13 @@
 
 set -e
 
+# Refresh Snap
+sudo killall snap-store
+sudo snap refresh
+
+# Ubuntu Pro
+sudo pro attach REDACTED
+
 # Update and upgrade the system
 sudo apt-get update && sudo apt-get upgrade -y
 

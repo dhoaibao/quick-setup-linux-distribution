@@ -22,5 +22,4 @@ curl -fsSL https://bun.sh/install | bash
 warp-cli registration new
 warp-cli connect
 warp-cli mode warp+doh
-warp-cli registration license REDACTED
 curl https://www.cloudflare.com/cdn-cgi/trace/ 

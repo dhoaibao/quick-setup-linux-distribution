@@ -1,15 +1,14 @@
 # Quick Setup Linux Distribution
 
-Automated setup scripts to quickly configure Ubuntu and Fedora systems with essential packages, development tools, themes, and customizations.
+Automated setup script to quickly configure Ubuntu systems with essential packages, development tools, themes, and customizations.
 
 ## 📋 Overview
 
-This project provides shell scripts that automate the initial setup of Linux systems. Instead of manually installing and configuring each tool, simply run the appropriate script for your distribution.
+This project provides a shell script that automates the initial setup of an Ubuntu system. Instead of manually installing and configuring each tool, simply run the script.
 
 **Supported Distributions:**
 
 - Ubuntu (20.04+)
-- Fedora
 
 ## ⚡ Quick Start
 
@@ -20,24 +19,16 @@ git clone https://github.com/dhoaibao/quick-setup-linux-distribution.git
 cd quick-setup-linux-distribution/
 ```
 
-### 2. Make Scripts Executable
+### 2. Make the Script Executable
 
 ```bash
-sudo chmod +x ./*.sh
+sudo chmod +x ./Ubuntu.sh
 ```
 
 ### 3. Run the Setup Script
 
-**For Ubuntu:**
-
 ```bash
 sudo bash Ubuntu.sh
-```
-
-**For Fedora:**
-
-```bash
-sudo bash Fedora.sh
 ```
 
 ## 📦 What Gets Installed
@@ -57,7 +48,6 @@ sudo bash Fedora.sh
 ### Package Managers
 
 - **nala** (modern apt frontend for Ubuntu)
-- **dnf** (native on Fedora)
 
 ### Desktop Customization
 
@@ -71,7 +61,7 @@ sudo bash Fedora.sh
 
 - **LibreOffice** (office suite)
 - **FileZilla** (FTP client)
-- **neofetch/fastfetch** (system info display)
+- **neofetch** (system info display)
 
 ### Ubuntu-Specific
 
@@ -88,7 +78,6 @@ sudo bash Fedora.sh
 ```
 quick-setup-linux-distribution/
 ├── Ubuntu.sh              # Ubuntu setup script
-├── Fedora.sh              # Fedora setup script
 ├── README.md              # This file
 ├── fonts/                 # Font files to install
 ├── cursors/               # Cursor theme files
@@ -98,24 +87,12 @@ quick-setup-linux-distribution/
 
 ## ⚙️ Key Features
 
-### Ubuntu Script
-
 - Updates system with latest packages
 - Adds PPA for latest Git version
 - Uses Nala for improved package management
 - Sets up Docker with official repository
 - Installs ibus-bamboo for Vietnamese input
 - Configures system clock to local time
-
-### Fedora Script
-
-- Upgrades system using dnf
-- Installs Docker from official repository
-- Enables Docker service automatically
-- Comparable feature set to Ubuntu variant
-
-### Both Scripts
-
 - Installs shell customizations (Oh My Zsh + powerlevel10k)
 - Moves fonts and cursors to system directories
 - Configures Dracula theme for terminal
@@ -125,16 +102,16 @@ quick-setup-linux-distribution/
 
 ## 🚀 Usage Notes
 
-- **Run with sudo**: Scripts require superuser privileges for system-level installations
-- **One-time run**: These scripts are designed to run once per system setup
-- **Customizable**: Edit the scripts before running to include/exclude tools you don't need
+- **Run with sudo**: The script requires superuser privileges for system-level installations
+- **One-time run**: The script is designed to run once per system setup
+- **Customizable**: Edit the script before running to include/exclude tools you don't need
 - **Interactive setup**: Some tools (Oh My Zsh, LazyVim) may require interactive input
 
 ## 🔧 Customization
 
 To customize which packages are installed:
 
-1. Open `Ubuntu.sh` or `Fedora.sh` in your editor
+1. Open `Ubuntu.sh` in your editor
 2. Comment out (`#`) the lines or sections you don't need
 3. Save and run the modified script
 
@@ -147,4 +124,4 @@ To customize which packages are installed:
 
 ## ⚠️ Disclaimer
 
-These scripts make system-level changes. Review the contents before running, especially if modifying for production use. Test on a non-critical system first if you're unfamiliar with the commands.
+This script makes system-level changes. Review the contents before running, especially if modifying for production use. Test on a non-critical system first if you're unfamiliar with the commands.

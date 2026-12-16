@@ -22,13 +22,13 @@ cd quick-setup-linux-distribution/
 ### 2. Make the Script Executable
 
 ```bash
-sudo chmod +x ./Ubuntu.sh
+chmod +x ./Ubuntu.sh
 ```
 
 ### 3. Run the Setup Script
 
 ```bash
-sudo bash Ubuntu.sh
+bash Ubuntu.sh
 ```
 
 ## 📦 What Gets Installed
@@ -102,7 +102,7 @@ quick-setup-linux-distribution/
 
 ## 🚀 Usage Notes
 
-- **Run with sudo**: The script requires superuser privileges for system-level installations
+- **Run as your regular user, not with sudo**: The script calls `sudo` itself for system-level installations and refuses to run as root, so user-level tools install into your home directory
 - **One-time run**: The script is designed to run once per system setup
 - **Customizable**: Edit the script before running to include/exclude tools you don't need
 - **Interactive setup**: Some tools (Oh My Zsh, LazyVim) may require interactive input

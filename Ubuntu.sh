@@ -2,6 +2,12 @@
 
 set -e
 
+# User-level steps below write to $HOME and the desktop session, so they must not run as root
+if [ "$(id -u)" -eq 0 ]; then
+  echo "Run this script as your regular user, not with sudo or as root." >&2
+  exit 1
+fi
+
 # Update and upgrade the system
 sudo apt-get update && sudo apt-get upgrade -y
 
@@ -17,7 +23,7 @@ sudo nala upgrade -y
 sudo nala install -y libreoffice zsh neofetch gh wget curl nodejs npm neovim gnome-tweaks gnome-shell-extension-manager flatpak gnome-software-plugin-flatpak dconf-editor filezilla
 
 # Add Flathub repository
-flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 
 # Install additional fonts
 sudo mv fonts/* /usr/share/fonts/truetype/
@@ -38,7 +44,7 @@ ibus restart
 env DCONF_PROFILE=ibus dconf write /desktop/ibus/general/preload-engines "['BambooUs', 'Bamboo']" && gsettings set org.gnome.desktop.input-sources sources "[('xkb', 'us'), ('ibus', 'Bamboo')]"
 
 # Set local time
-timedatectl set-local-rtc 1 --adjust-system-clock
+sudo timedatectl set-local-rtc 1 --adjust-system-clock
 
 # Install McMojave and Bibata cursors
 sudo mv ./cursors/* /usr/share/icons
@@ -75,10 +81,11 @@ curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh | bash
 curl -fsSL https://bun.sh/install | bash
 
 # Install LazyVim
-mv ~/.config/nvim{,.bak}
-mv ~/.local/share/nvim{,.bak}
-mv ~/.local/state/nvim{,.bak}
-mv ~/.cache/nvim{,.bak}
+for dir in ~/.config/nvim ~/.local/share/nvim ~/.local/state/nvim ~/.cache/nvim; do
+  if [ -e "$dir" ]; then
+    mv "$dir" "$dir.bak"
+  fi
+done
 git clone https://github.com/LazyVim/starter ~/.config/nvim
 rm -rf ~/.config/nvim/.git
 nvim

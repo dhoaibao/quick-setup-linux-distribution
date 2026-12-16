@@ -1,0 +1,37 @@
+<!-- b-init-managed:start -->
+# Agent Instructions
+
+## Repository Purpose
+
+This repository ships a single Bash script that provisions a fresh Ubuntu desktop (packages, Docker, shell, Neovim, Vietnamese input), plus the fonts, cursor themes, and wallpapers that go with it.
+
+## Project Operating Guide
+
+### Architecture and change map
+
+- Install and configuration steps live in [`Ubuntu.sh`](Ubuntu.sh), as sequential commented sections. There are no helper scripts, functions, or flags.
+- Fonts go in `fonts/<family>/` and cursor themes in `cursors/<theme>/`; the script installs everything under both by glob.
+- Wallpapers go in `wallpapers/<collection>/`. `Ubuntu.sh` does not install them.
+
+### Required change flows
+
+- `Ubuntu.sh` owns what gets installed. [`README.md`](README.md) lists the same tools, features, supported distributions, and layout by hand, so update it in the same change.
+- Ubuntu is the only supported distribution; Fedora support was removed in `0a41309`.
+
+### Constraints
+
+- Do not run `Ubuntu.sh` to verify a change: it uses `sudo`, changes system packages and clock settings, and moves the user's Neovim directories aside.
+- The script `mv`s `fonts/*` and `cursors/*` into `/usr/share`, so a real run removes those tracked files from the clone.
+- Asset paths are relative, so the script assumes it is started from the repository root.
+- The script runs under `set -e`: any command that exits non-zero skips all later sections.
+
+### Documentation
+
+See [`docs/README.md`](docs/README.md) before creating or updating project docs.
+
+## Verification
+
+- `bash -n Ubuntu.sh` - syntax check.
+
+Gap: the repository configures no linter, formatter, tests, or CI. End-to-end behavior can only be checked by running the script on a disposable Ubuntu system.
+<!-- b-init-managed:end -->

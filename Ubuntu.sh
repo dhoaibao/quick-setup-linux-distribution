@@ -28,6 +28,24 @@ sudo nala upgrade -y
 # Install essential packages
 sudo nala install -y libreoffice zsh fastfetch vlc ghostty flameshot gh htop wget curl gnome-tweaks gnome-shell-extension-manager flatpak gnome-software-plugin-flatpak spotify-client
 
+# Install Chrome, VS Code and 1Password from the official amd64 .deb packages; each adds its own apt repo for updates
+echo "code code/add-microsoft-repo boolean true" | sudo debconf-set-selections
+deb_dir="$(mktemp -d)"
+chmod 755 "$deb_dir" # apt's _apt user must be able to read the files
+curl -fL -o "$deb_dir/chrome.deb" https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+curl -fL -o "$deb_dir/vscode.deb" "https://go.microsoft.com/fwlink/?LinkID=760868"
+curl -fL -o "$deb_dir/1password.deb" https://downloads.1password.com/linux/debian/amd64/stable/1password-latest.deb
+sudo apt-get install -y "$deb_dir"/*.deb
+rm -r "$deb_dir"
+
+# Install Bruno from its official apt repository, as it only publishes versioned .deb files
+sudo install -m 0755 -d /etc/apt/keyrings
+curl -fsSL "https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x9FA6017ECABE0266" | sudo gpg --dearmor --yes -o /etc/apt/keyrings/bruno.gpg
+sudo chmod 644 /etc/apt/keyrings/bruno.gpg
+echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/bruno.gpg] http://debian.usebruno.com/ bruno stable" | sudo tee /etc/apt/sources.list.d/bruno.list
+sudo apt-get update
+sudo apt-get install -y bruno
+
 # Add Flathub repository
 sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 

@@ -27,6 +27,14 @@ chmod +x ./Ubuntu.sh
 
 ### 3. Run the Setup Script
 
+To see the steps and the commands they would run, without installing or changing anything:
+
+```bash
+bash Ubuntu.sh --dry-run
+```
+
+To install:
+
 ```bash
 bash Ubuntu.sh
 ```

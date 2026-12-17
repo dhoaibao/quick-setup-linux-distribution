@@ -9,7 +9,7 @@ This repository ships a single Bash script that provisions a fresh Ubuntu deskto
 
 ### Architecture and change map
 
-- Install and configuration steps live in [`Ubuntu.sh`](Ubuntu.sh), one `step_*` function per section, run in order from the `steps` table by the progress helpers in the same file. Add or remove a section's function and its row in the table together. There are no helper scripts or flags.
+- Install and configuration steps live in [`Ubuntu.sh`](Ubuntu.sh), one `step_*` function per section, run in order from the `steps` table by the progress helpers in the same file. Add or remove a section's function and its row in the table together. There are no helper scripts, and `--dry-run` is the only flag.
 - Fonts go in `fonts/<family>/` and cursor themes in `cursors/<theme>/`; the script installs everything under both by glob.
 - Wallpapers go in `wallpapers/<collection>/`. `Ubuntu.sh` does not install them.
 
@@ -20,7 +20,7 @@ This repository ships a single Bash script that provisions a fresh Ubuntu deskto
 
 ### Constraints
 
-- Do not run `Ubuntu.sh` to verify a change: it uses `sudo`, changes system packages, apt sources and the default shell, and runs remote installers that write into the user's home directory.
+- Do not run `Ubuntu.sh` without `--dry-run` to verify a change: it uses `sudo`, changes system packages, apt sources and the default shell, and runs remote installers that write into the user's home directory.
 - The script copies `fonts/*` and `cursors/*` into `/usr/share` with `cp -r`, overwriting files of the same name.
 - Asset paths are relative, so the script assumes it is started from the repository root.
 - The script runs under `set -eo pipefail`: a failing command or pipeline skips all later sections. Never call `run_step` or a `step_*` function from `if`, `while`, `&&`, `||` or `!`, because bash ignores `set -e` there.
@@ -33,6 +33,7 @@ See [`docs/README.md`](docs/README.md) before creating or updating project docs.
 ## Verification
 
 - `bash -n Ubuntu.sh` - syntax check.
+- `bash Ubuntu.sh --dry-run` - lists the enabled steps and their commands without running them, and fails if a `steps` row names a missing function.
 
 Gap: the repository configures no linter, formatter, tests, or CI. End-to-end behavior can only be checked by running the script on a disposable Ubuntu system.
 <!-- b-init-managed:end -->

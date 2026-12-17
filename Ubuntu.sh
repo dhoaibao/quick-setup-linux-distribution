@@ -2,8 +2,19 @@
 
 set -eo pipefail
 
+# Unknown arguments are rejected, otherwise a typo in --dry-run would start a real installation
+dry_run=0
+case "$#:${1:-}" in
+  0:) ;;
+  1:--dry-run) dry_run=1 ;;
+  *)
+    echo "Usage: bash Ubuntu.sh [--dry-run]" >&2
+    exit 2
+    ;;
+esac
+
 # User-level steps below write to $HOME and the desktop session, so they must not run as root
-if [ "$(id -u)" -eq 0 ]; then
+if [ "$dry_run" = 0 ] && [ "$(id -u)" -eq 0 ]; then
   echo "Run this script as your regular user, not with sudo or as root." >&2
   exit 1
 fi
@@ -119,6 +130,24 @@ sudo_keepalive_start() {
     done
   ) </dev/null >/dev/null 2>&1 3>&- &
   keepalive_pid=$!
+}
+
+print_dry_run() {
+  local entry fn title mode note n=0
+  printf 'Dry run: nothing will be installed or changed.\n'
+  for entry in "${steps[@]}"; do
+    IFS='|' read -r fn title mode <<<"$entry"
+    n=$((n + 1))
+    note=""
+    if [ "$mode" = interactive ]; then note=" (interactive)"; fi
+    printf '\n[%2d/%d] %s%s\n' "$n" "$step_total" "$title" "$note"
+    if ! declare -F "$fn" >/dev/null; then
+      printf 'No function named %s for this row of the steps table.\n' "$fn" >&2
+      return 1
+    fi
+    # Printed from the source file, as declare -f would reformat the commands and drop comments
+    sed -n "/^$fn() {\$/,/^}\$/{//!p}" "${BASH_SOURCE[0]}"
+  done
 }
 
 # Steps run in this shell, in order, so SHELL, PATH and fnm's environment reach the later ones.
@@ -282,6 +311,11 @@ steps=(
   "step_flatpak_apps|Flatpak apps"
 )
 step_total=${#steps[@]}
+
+if [ "$dry_run" = 1 ]; then
+  print_dry_run
+  exit 0
+fi
 
 progress_init
 sudo -v

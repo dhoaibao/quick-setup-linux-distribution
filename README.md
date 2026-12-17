@@ -78,6 +78,7 @@ bash Ubuntu.sh
 - **Spotify** (via its apt repository)
 - **Google Chrome**, **VS Code**, **1Password** (official `.deb` packages, amd64 only)
 - **Bruno** (API client, via its official apt repository, amd64 only)
+- **TablePlus** (database client, via its official apt repository, amd64 only)
 - **Discord**, **Telegram**, **Notion**, **OBS Studio** (via Flatpak)
 
 ## 📂 Project Structure

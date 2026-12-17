@@ -46,6 +46,13 @@ echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/bruno.gpg] http://debian.usebr
 sudo apt-get update
 sudo apt-get install -y bruno
 
+# Install TablePlus from its official apt repository
+curl -fsSL https://deb.tableplus.com/apt.tableplus.com.gpg.key | sudo gpg --dearmor --yes -o /etc/apt/keyrings/tableplus.gpg
+sudo chmod 644 /etc/apt/keyrings/tableplus.gpg
+echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/tableplus.gpg] https://deb.tableplus.com/debian tableplus main" | sudo tee /etc/apt/sources.list.d/tableplus.list
+sudo apt-get update
+sudo apt-get install -y tableplus
+
 # Add Flathub repository
 sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 

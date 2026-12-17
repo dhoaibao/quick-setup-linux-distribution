@@ -9,7 +9,7 @@ This repository ships a single Bash script that provisions a fresh Ubuntu deskto
 
 ### Architecture and change map
 
-- Install and configuration steps live in [`Ubuntu.sh`](Ubuntu.sh), as sequential commented sections. There are no helper scripts, functions, or flags.
+- Install and configuration steps live in [`Ubuntu.sh`](Ubuntu.sh), one `step_*` function per section, run in order from the `steps` table by the progress helpers in the same file. Add or remove a section's function and its row in the table together. There are no helper scripts or flags.
 - Fonts go in `fonts/<family>/` and cursor themes in `cursors/<theme>/`; the script installs everything under both by glob.
 - Wallpapers go in `wallpapers/<collection>/`. `Ubuntu.sh` does not install them.
 
@@ -23,7 +23,8 @@ This repository ships a single Bash script that provisions a fresh Ubuntu deskto
 - Do not run `Ubuntu.sh` to verify a change: it uses `sudo`, changes system packages, apt sources and the default shell, and runs remote installers that write into the user's home directory.
 - The script copies `fonts/*` and `cursors/*` into `/usr/share` with `cp -r`, overwriting files of the same name.
 - Asset paths are relative, so the script assumes it is started from the repository root.
-- The script runs under `set -eo pipefail`: a failing command or pipeline skips all later sections.
+- The script runs under `set -eo pipefail`: a failing command or pipeline skips all later sections. Never call `run_step` or a `step_*` function from `if`, `while`, `&&`, `||` or `!`, because bash ignores `set -e` there.
+- Step output goes to a log file and steps get `/dev/null` as stdin, so a command that needs input only works in a step marked `interactive` in the table.
 
 ### Documentation
 

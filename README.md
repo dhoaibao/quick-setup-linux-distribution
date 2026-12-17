@@ -103,13 +103,16 @@ quick-setup-linux-distribution/
 - Copies fonts and cursors to system directories
 - Sets up Node.js LTS with fnm
 - Error handling with `set -eo pipefail`
+- Shows one progress line per step and writes full output to a log file in `~/.local/state/quick-setup-linux-distribution/`
+- On failure, shows the last 20 lines of the failing step and the log path
 
 ## 🚀 Usage Notes
 
 - **Run as your regular user, not with sudo**: The script calls `sudo` itself for system-level installations and refuses to run as root, so user-level tools install into your home directory
 - **One-time run**: The script is designed to run once per system setup
 - **Customizable**: Edit the script before running to include/exclude tools you don't need
-- **Interactive setup**: Some steps (for example `nala fetch` or third-party installers) may require interactive input
+- **Interactive setup**: You enter your sudo password once at the start and pick an apt mirror in `nala fetch`. Other steps are meant to run without input; a step that unexpectedly asks for some fails or appears stuck
+- **If a step looks stuck**: Follow its output with `tail -f` on the log file printed at the start
 - **Log out after the run**: zsh becomes the default shell at the next login
 
 ## 🔧 Customization
@@ -117,8 +120,9 @@ quick-setup-linux-distribution/
 To customize which packages are installed:
 
 1. Open `Ubuntu.sh` in your editor
-2. Comment out (`#`) the lines or sections you don't need
-3. Save and run the modified script
+2. To skip a step, comment out (`#`) its row in the `steps` table near the bottom of the file
+3. To skip only part of a step, comment out lines inside its `step_*` function, but keep at least one command in it (bash rejects an empty function)
+4. Save and run the modified script
 
 ## 📝 Prerequisites
 

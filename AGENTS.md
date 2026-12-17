@@ -3,7 +3,7 @@
 
 ## Repository Purpose
 
-This repository ships a single Bash script that provisions a fresh Ubuntu desktop (packages, Docker, shell, Neovim, Vietnamese input), plus the fonts, cursor themes, and wallpapers that go with it.
+This repository ships a single Bash script that provisions a fresh Ubuntu desktop (packages, apps, shell, developer and AI tools, Vietnamese input), plus the fonts, cursor themes, and wallpapers that go with it.
 
 ## Project Operating Guide
 
@@ -20,10 +20,10 @@ This repository ships a single Bash script that provisions a fresh Ubuntu deskto
 
 ### Constraints
 
-- Do not run `Ubuntu.sh` to verify a change: it uses `sudo`, changes system packages and clock settings, and moves the user's Neovim directories aside.
-- The script `mv`s `fonts/*` and `cursors/*` into `/usr/share`, so a real run removes those tracked files from the clone.
+- Do not run `Ubuntu.sh` to verify a change: it uses `sudo`, changes system packages, apt sources and the default shell, and runs remote installers that write into the user's home directory.
+- The script copies `fonts/*` and `cursors/*` into `/usr/share` with `cp -r`, overwriting files of the same name.
 - Asset paths are relative, so the script assumes it is started from the repository root.
-- The script runs under `set -e`: any command that exits non-zero skips all later sections.
+- The script runs under `set -eo pipefail`: a failing command or pipeline skips all later sections.
 
 ### Documentation
 

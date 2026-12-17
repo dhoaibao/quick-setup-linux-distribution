@@ -8,7 +8,7 @@ This project provides a shell script that automates the initial setup of an Ubun
 
 **Supported Distributions:**
 
-- Ubuntu (20.04+)
+- Ubuntu 26.10 (`ghostty` and `fastfetch` come from apt; older releases are not verified)
 
 ## ⚡ Quick Start
 
@@ -36,42 +36,47 @@ bash Ubuntu.sh
 ### System & Development Tools
 
 - **Git** (latest version via PPA)
-- **Docker** & Docker Compose
-- **Node.js** (via npm)
-- **Bun** (Zig-based JavaScript runtime)
-- **NVM** (Node Version Manager)
-- **Neovim** (modern text editor)
-- **zsh** (shell)
-- **curl** & **wget** (download utilities)
+- **fnm** (Fast Node Manager) with **Node.js** LTS
+- **Yarn** & **pnpm**
+- **Bun** (JavaScript runtime)
+- **uv** (Python package manager)
+- **zsh** (default shell)
+- **curl**, **wget** & **unzip**
 - **gh** (GitHub CLI)
+- **htop** (process viewer)
+- **fastfetch** (system info display)
+
+### AI & Agent Tools
+
+- **Claude Code**
+- **Codex**
+- **Pi**
+- **OpenCode**
+- **Antigravity**
+- **Herdr**
 
 ### Package Managers
 
 - **nala** (modern apt frontend for Ubuntu)
+- **Flatpak** with the Flathub remote
 
 ### Desktop Customization
 
 - **Oh My Zsh** (shell framework)
-- **Powerlevel10k** (Zsh theme)
-- **Dracula Theme** (GNOME Terminal)
 - **McMojave & Bibata Cursors**
 - **Additional Fonts** (included in `/fonts` directory)
-
-### Productivity Tools
-
-- **LibreOffice** (office suite)
-- **FileZilla** (FTP client)
-- **neofetch** (system info display)
-
-### Ubuntu-Specific
-
-- **ibus-bamboo** (Vietnamese input method)
 - **GNOME Tweaks** (system customization)
 - **GNOME Shell Extension Manager**
+- **ibus-bamboo** (Vietnamese input method)
 
-### IDE & Editors
+### Applications
 
-- **LazyVim** (Neovim configuration)
+- **Ghostty** (terminal)
+- **LibreOffice** (office suite)
+- **VLC** (media player)
+- **Flameshot** (screenshots)
+- **Spotify** (via its apt repository)
+- **Discord**, **Telegram**, **Notion**, **OBS Studio** (via Flatpak)
 
 ## 📂 Project Structure
 
@@ -90,22 +95,19 @@ quick-setup-linux-distribution/
 - Updates system with latest packages
 - Adds PPA for latest Git version
 - Uses Nala for improved package management
-- Sets up Docker with official repository
 - Installs ibus-bamboo for Vietnamese input
-- Configures system clock to local time
-- Installs shell customizations (Oh My Zsh + powerlevel10k)
-- Moves fonts and cursors to system directories
-- Configures Dracula theme for terminal
-- Sets up Node.js environment (NVM)
-- Installs LazyVim configuration
-- Error handling with `set -e`
+- Installs Oh My Zsh and sets zsh as the default shell
+- Copies fonts and cursors to system directories
+- Sets up Node.js LTS with fnm
+- Error handling with `set -eo pipefail`
 
 ## 🚀 Usage Notes
 
 - **Run as your regular user, not with sudo**: The script calls `sudo` itself for system-level installations and refuses to run as root, so user-level tools install into your home directory
 - **One-time run**: The script is designed to run once per system setup
 - **Customizable**: Edit the script before running to include/exclude tools you don't need
-- **Interactive setup**: Some tools (Oh My Zsh, LazyVim) may require interactive input
+- **Interactive setup**: Some steps (for example `nala fetch` or third-party installers) may require interactive input
+- **Log out after the run**: zsh becomes the default shell at the next login
 
 ## 🔧 Customization
 

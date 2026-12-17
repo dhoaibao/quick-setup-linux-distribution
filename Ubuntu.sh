@@ -1,6 +1,6 @@
 #!/bin/bash
 
-set -e
+set -eo pipefail
 
 # User-level steps below write to $HOME and the desktop session, so they must not run as root
 if [ "$(id -u)" -eq 0 ]; then
@@ -11,81 +11,77 @@ fi
 # Update and upgrade the system
 sudo apt-get update && sudo apt-get upgrade -y
 
-#PPA Git
-sudo add-apt-repository ppa:git-core/ppa
+# PPA Git
+sudo add-apt-repository -y ppa:git-core/ppa
 
-# Install Nala and update system using Nala
-sudo apt-get install -y nala
+# Install Nala, plus curl and unzip which later downloads and installers need
+sudo apt-get install -y nala curl unzip
+
+# Configure Spotify debian repository
+curl -fsS https://download.spotify.com/debian/pubkey_5384CE82BA52C83A.asc | sudo gpg --dearmor --yes -o /etc/apt/trusted.gpg.d/spotify.gpg
+echo "deb https://repository.spotify.com stable non-free" | sudo tee /etc/apt/sources.list.d/spotify.list
+
+# Update system using Nala
 sudo nala fetch
 sudo nala upgrade -y
 
 # Install essential packages
-sudo nala install -y libreoffice zsh neofetch gh wget curl nodejs npm neovim gnome-tweaks gnome-shell-extension-manager flatpak gnome-software-plugin-flatpak dconf-editor filezilla
+sudo nala install -y libreoffice zsh fastfetch vlc ghostty flameshot gh htop wget curl gnome-tweaks gnome-shell-extension-manager flatpak gnome-software-plugin-flatpak spotify-client
 
 # Add Flathub repository
 sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 
 # Install additional fonts
-sudo mv fonts/* /usr/share/fonts/truetype/
+sudo cp -r fonts/* /usr/share/fonts/truetype/
 sudo fc-cache -f -v
 
-# Install Dracula theme for GNOME Terminal
-sudo nala install dconf-cli -y
-git clone https://github.com/dracula/gnome-terminal
-gnome-terminal/install.sh
-rm -rf gnome-terminal/
+# Install McMojave and Bibata cursors
+sudo cp -r cursors/* /usr/share/icons/
 
 # Install ibus-bamboo
-sudo add-apt-repository ppa:bamboo-engine/ibus-bamboo
-sudo nala upgrade
+sudo add-apt-repository -y ppa:bamboo-engine/ibus-bamboo
+sudo nala update
 sudo nala install -y ibus ibus-bamboo --install-recommends
 ibus restart
 # Đặt ibus-bamboo làm bộ gõ mặc định
 env DCONF_PROFILE=ibus dconf write /desktop/ibus/general/preload-engines "['BambooUs', 'Bamboo']" && gsettings set org.gnome.desktop.input-sources sources "[('xkb', 'us'), ('ibus', 'Bamboo')]"
 
-# Set local time
-sudo timedatectl set-local-rtc 1 --adjust-system-clock
+# Install Oh My Zsh; unattended, otherwise it opens zsh and blocks the rest of the script
+sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended
+sudo chsh -s "$(command -v zsh)" "$USER"
+# The installers below pick the rc file to edit from $SHELL, which is still bash until the next login
+SHELL="$(command -v zsh)"
+export SHELL
 
-# Install McMojave and Bibata cursors
-sudo mv ./cursors/* /usr/share/icons
-
-# Install Docker
-for pkg in docker.io docker-doc docker-compose docker-compose-v2 podman-docker containerd runc; do sudo apt-get remove $pkg; done
-# Add Docker's official GPG key:
-sudo apt-get update
-sudo apt-get install ca-certificates curl
-sudo install -m 0755 -d /etc/apt/keyrings
-sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
-sudo chmod a+r /etc/apt/keyrings/docker.asc
-
-# Add the repository to Apt sources:
-echo \
-  "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu \
-  $(. /etc/os-release && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}") stable" | \
-  sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
-sudo nala update
-
-sudo nala install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
-
-# Install Oh My Zsh
-sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
-
-# Install powerlevel10k
-git clone --depth=1 https://github.com/romkatv/powerlevel10k.git ~/powerlevel10k
-echo 'source ~/powerlevel10k/powerlevel10k.zsh-theme' >>~/.zshrc
-
-# Install NVM (Node Version Manager)
-curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh | bash
+# Install fnm (Fast Node Manager)
+curl -fsSL https://fnm.vercel.app/install | bash
 
 # Install Bun
 curl -fsSL https://bun.sh/install | bash
 
-# Install LazyVim
-for dir in ~/.config/nvim ~/.local/share/nvim ~/.local/state/nvim ~/.cache/nvim; do
-  if [ -e "$dir" ]; then
-    mv "$dir" "$dir.bak"
-  fi
-done
-git clone https://github.com/LazyVim/starter ~/.config/nvim
-rm -rf ~/.config/nvim/.git
-nvim
+# Install Node.js and npm using fnm; its installer only edits the rc file, so load it here
+export PATH="${XDG_DATA_HOME:-$HOME/.local/share}/fnm:$PATH"
+eval "$(fnm env --shell bash)"
+fnm install --lts
+fnm default lts-latest
+fnm use lts-latest
+
+# Install Yarn, pnpm
+npm install -g yarn pnpm
+
+# Install uv
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# Install Herdr app
+curl -fsSL https://releases.herdr.dev/app/install.sh | sh
+
+# Install Claude Code, Pi, Codex, OpenCode and Antigravity
+curl -fsSL https://claude.ai/install.sh | bash
+curl -fsSL https://chatgpt.com/codex/install.sh | sh
+curl -fsSL https://pi.dev/install.sh | sh
+curl -fsSL https://opencode.ai/v2/install | bash
+curl -fsSL https://antigravity.google/cli/install.sh | bash
+
+# Install Discord, Notion, Telegram, and OBS Studio via Flatpak
+flatpak install -y flathub com.discordapp.Discord org.telegram.desktop com.obsproject.Studio
+flatpak install -y --from https://app.linux-packages.notion.com/notion.flatpakref

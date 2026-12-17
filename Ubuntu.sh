@@ -40,7 +40,7 @@ rm -r "$deb_dir"
 
 # Install Bruno from its official apt repository, as it only publishes versioned .deb files
 sudo install -m 0755 -d /etc/apt/keyrings
-curl -fsSL "https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x9FA6017ECABE0266" | sudo gpg --dearmor --yes -o /etc/apt/keyrings/bruno.gpg
+curl -fsSL "https://keyserver.ubuntu.com/pks/lookup?op=get&search=0xE598552E09C999055FEFA7159FA6017ECABE0266" | sudo gpg --dearmor --yes -o /etc/apt/keyrings/bruno.gpg
 sudo chmod 644 /etc/apt/keyrings/bruno.gpg
 echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/bruno.gpg] http://debian.usebruno.com/ bruno stable" | sudo tee /etc/apt/sources.list.d/bruno.list
 sudo apt-get update

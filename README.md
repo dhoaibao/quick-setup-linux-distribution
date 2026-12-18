@@ -50,7 +50,7 @@ bash Ubuntu.sh
 - **uv** (Python package manager)
 - **zsh** (default shell)
 - **curl**, **wget** & **unzip**
-- **gh** (GitHub CLI)
+- **gh** (GitHub CLI, latest version via the official apt repository)
 - **htop** (process viewer)
 - **fastfetch** (system info display)
 

@@ -170,6 +170,14 @@ step_spotify_repo() {
   echo "deb https://repository.spotify.com stable non-free" | sudo tee /etc/apt/sources.list.d/spotify.list
 }
 
+step_github_cli_repo() {
+  # Ubuntu's gh is frozen at 2.46.0, which fails `gh pr edit` on the removed Projects (classic) API
+  sudo install -m 0755 -d /etc/apt/keyrings
+  curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg | sudo tee /etc/apt/keyrings/githubcli-archive-keyring.gpg >/dev/null
+  sudo chmod 644 /etc/apt/keyrings/githubcli-archive-keyring.gpg
+  echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" | sudo tee /etc/apt/sources.list.d/github-cli.list
+}
+
 step_nala_fetch() {
   sudo nala fetch
 }
@@ -290,6 +298,7 @@ steps=(
   "step_git_ppa|Git PPA"
   "step_base_tools|Nala, curl, unzip"
   "step_spotify_repo|Spotify repository"
+  "step_github_cli_repo|GitHub CLI repository"
   "step_nala_fetch|Choose apt mirror|interactive"
   "step_nala_upgrade|Upgrade with Nala"
   "step_essentials|Essential packages"
